@@ -1,9 +1,12 @@
 # ZX279133 AES-GCM for Xray and Mihomo
 
-The ZX279133 builds of xray-core and mihomo use a private Go overlay. The
-SSR Plus Xray and Mihomo backends and the Nikki Mihomo service use these
-binaries directly. Installing a standalone third-party core replaces this
-integration. No service needs to run a separate crypto daemon.
+Each package carries its own patch adding `tools/zx279133/` to the unpacked
+source. Copying a package directory also copies its complete SEC support.
+The Makefile selects this private Go overlay for `zte/zx279133` on arm64.
+Other arm64 targets retain the AN7581 EIP93 overlay.
+
+SSR Plus and Nikki use the installed cores directly. Replacing a core with
+a third-party binary may remove the integration.
 
 ## Runtime selection
 
@@ -33,12 +36,12 @@ slot's used bytes are cleared before reuse.
 
 Build the package with the target Go toolchain. For device tests, export
 the same GOROOT, PATH and Go environment used by the package build, then
-run the following in this directory.
+run the following from the patched source directory under `build_dir`.
 
 ```sh
 export GOOS=linux GOARCH=arm64 CGO_ENABLED=0
 out=$(mktemp -d)
-python3 overlay.py --out "$out"
+python3 tools/zx279133/overlay.py --go go --out "$out"
 go test -c -overlay="$out/overlay.json" -o "$out/gcm.test" crypto/internal/fips140/aes/gcm
 ```
 
